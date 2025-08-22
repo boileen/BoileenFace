@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Management | BoileenFace</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap"
+  />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    function enableEdit(rowId) {
+      document.querySelectorAll(`#row-${rowId} input`).forEach(input => {
+        input.removeAttribute('readonly');
+        input.classList.add('border', 'border-gray-300');
+      });
+      document.getElementById(`save-btn-${rowId}`).classList.remove('hidden');
+    }
+  </script>
+</head>
+<body class="bg-gray-50 font-[Manrope, 'Noto Sans', sans-serif]">
+  <div class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <header class="flex items-center justify-between px-10 py-4 border-b border-gray-200 bg-white shadow-sm">
+      <h1 class="text-xl font-bold text-gray-800">BoileenFace Admin</h1>
+      <nav class="space-x-6 text-sm font-medium text-gray-700">
+        <a href="/admin/dashboard" class="hover:underline">Dashboard</a>
+        <a href="/admin/user-management" class="hover:underline text-purple-700">User Management</a>
+        <a href="/admin/reports" class="hover:underline">Reports</a>
+        <a href="/logout" class="text-red-600 hover:underline">Logout</a>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-8 py-6 max-w-6xl mx-auto">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800">User Management</h2>
+          <p class="text-sm text-gray-500">Manage registered users.</p>
+        </div>
+
+        <!-- Add User -->
+        <form action="/admin/add_user" method="POST" class="flex gap-2 items-center">
+          <input type="text" name="name" placeholder="Name" required class="border rounded px-2 py-1 text-sm" />
+          <input type="text" name="reg_number" placeholder="Reg Number" required class="border rounded px-2 py-1 text-sm" />
+          <button type="submit" class="bg-purple-700 text-white px-4 py-2 rounded-lg hover:bg-purple-800">
+            Add User
+          </button>
+        </form>
+      </div>
+
+      <!-- Users Table -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full bg-white rounded-lg shadow-sm overflow-hidden">
+          <thead class="bg-gray-100 text-left text-sm font-semibold text-gray-600">
+            <tr>
+              <th class="px-6 py-3">Name</th>
+              <th class="px-6 py-3">Reg Number</th>
+              <th class="px-6 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm text-gray-700">
+            {% for student in students %}
+            <tr class="border-t" id="row-{{ student.id }}">
+              <form action="/admin/edit_user/{{ student.id }}" method="POST">
+                <td class="px-6 py-4">
+                  <input type="text" name="name" value="{{ student.name }}" readonly class="bg-gray-100 px-2 py-1 rounded w-full">
+                </td>
+                <td class="px-6 py-4">
+                  <input type="text" name="reg_number" value="{{ student.reg_number }}" readonly class="bg-gray-100 px-2 py-1 rounded w-full">
+                </td>
+                <td class="px-6 py-4 space-x-2">
+                  <button type="button" onclick="enableEdit('{{ student.id }}')" class="text-blue-600 hover:underline">Edit</button>
+                  <button type="submit" id="save-btn-{{ student.id }}" class="text-green-600 hover:underline hidden">Save</button>
+                </form>
+                <form action="/admin/delete_user/{{ student.id }}" method="POST" style="display:inline;">
+                  <button type="submit" class="text-red-600 hover:underline">Remove</button>
+                </form>
+                </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

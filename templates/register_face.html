@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Face Registration | BoileenFace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center px-4">
+  <div class="bg-white shadow-xl rounded-2xl p-8 w-full max-w-2xl space-y-6">
+
+    <h2 class="text-2xl font-bold text-center text-purple-700 uppercase">Face Registration</h2>
+
+    <!-- Message Box (Top) -->
+    <div id="messageBox" class="hidden text-center py-3 px-4 rounded-lg font-semibold" role="alert"></div>
+
+    <!-- Webcam Preview -->
+    <div class="flex justify-center">
+      <video id="webcam" autoplay playsinline class="rounded-xl border-4 border-purple-500 w-full max-w-sm aspect-[3/3]"></video>
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex justify-center space-x-4">
+      <button onclick="captureAndUpload()" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-6 py-2 rounded-lg transition">
+        Capture and Register
+      </button>
+      <a href="/" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-6 py-2 rounded-lg transition">
+        Cancel
+      </a>
+    </div>
+
+    <!-- Hidden Canvas -->
+    <canvas id="canvas" style="display: none;"></canvas>
+  </div>
+
+  <script>
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('canvas');
+    const messageBox = document.getElementById('messageBox');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(error => {
+        showMessage("Error accessing webcam.", 'error');
+        console.error(error);
+      });
+
+    function captureAndUpload() {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+
+      canvas.toBlob(blob => {
+        const formData = new FormData();
+        formData.append('image', blob, 'face.jpg');
+
+        fetch('/upload_face', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          showMessage(data.message, data.status);
+          if (data.status === 'success') {
+            setTimeout(() => {
+              window.location.href = '/student/dashboard';
+            }, 3000);
+          }
+        })
+        .catch(error => {
+          showMessage("Upload failed.", 'error');
+          console.error(error);
+        });
+      }, 'image/jpeg');
+    }
+
+    function showMessage(message, status) {
+      messageBox.textContent = message;
+      messageBox.classList.remove('hidden');
+      if (status === 'success') {
+        messageBox.className = 'bg-green-100 text-green-800 border border-green-400 text-center py-3 px-4 rounded-lg font-semibold';
+      } else {
+        messageBox.className = 'bg-red-100 text-red-800 border border-red-400 text-center py-3 px-4 rounded-lg font-semibold';
+      }
+    }
+  </script>
+</body>
+</html>

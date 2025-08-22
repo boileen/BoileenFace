@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <div class="max-w-2xl mx-auto text-center mt-20">
+    <h1 class="text-3xl font-bold mb-8">Student Dashboard</h1>
+
+    <div class="space-x-4">
+      <a href="{{ url_for('register') }}" class="bg-purple-600 text-white px-6 py-2 rounded hover:bg-purple-700">
+        Register New Face
+      </a>
+      <a href="{{ url_for('attendance') }}" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+        Take Attendance
+      </a>
+    </div>
+  </div>
+
+</body>
+</html>

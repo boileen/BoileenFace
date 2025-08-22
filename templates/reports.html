@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Attendance Reports | BoileenFace Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Noto+Sans:wght@400;500;700&display=swap"
+  />
+  <style>
+    body {
+      font-family: 'Manrope', 'Noto Sans', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#f5f7fa] text-gray-900">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-72 bg-white border-r border-purple-100 p-6">
+      <h1 class="text-xl font-bold text-purple-700 mb-8">BoileenFace Admin</h1>
+      <nav class="flex flex-col space-y-4">
+        <a href="{{ url_for('admin_dashboard') }}" class="text-gray-700 hover:text-purple-700">Dashboard</a>
+        <a href="{{ url_for('user_management') }}" class="text-gray-700 hover:text-purple-700">User Management</a>
+        <a href="{{ url_for('reports') }}" class="text-purple-700 font-medium hover:text-purple-900">Reports</a>
+        <a href="/logout" class="text-red-600 hover:text-red-800">Logout</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-10 space-y-8">
+      <h2 class="text-3xl font-bold text-purple-800">Attendance Reports</h2>
+
+      <div class="flex justify-end">
+        <a href="{{ url_for('download_reports') }}" class="bg-purple-700 text-white px-4 py-2 rounded-lg hover:bg-purple-800">
+          Download CSV
+        </a>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-purple-100 bg-white">
+        <table class="min-w-full text-sm text-left">
+          <thead class="bg-purple-50">
+            <tr>
+              <th class="px-6 py-3 font-medium text-purple-800">Name</th>
+              <th class="px-6 py-3 font-medium text-purple-800">Reg Number</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in today_attendance %}
+            <tr class="border-t">
+              <td class="px-6 py-4">{{ record.name }}</td>
+              <td class="px-6 py-4">{{ record.reg_number }}</td>
+            </tr>
+            {% else %}
+            <tr class="border-t">
+              <td class="px-6 py-4 text-gray-500" colspan="2">No attendance records for today.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
